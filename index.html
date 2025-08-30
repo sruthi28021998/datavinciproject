@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tasks 1 & 2 Output</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    h2 {
+      margin: 20px 0 10px;
+      padding: 0 20px;
+    }
+
+   
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px;
+      justify-content: center;
+    }
+    .frame {
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      max-width: 400px;
+    }
+    .frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    
+    .checkbox-section {
+      padding: 20px;
+    }
+    .category {
+      margin-top: 10px;
+    }
+    .items {
+      margin-left: 20px;
+    }
+    label {
+      display: block;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+  <h2>Task 1: Responsive Design</h2>
+  <div class="container">
+    <div class="frame">
+      <h3>Desktop View</h3>
+      <img src="desktop.png" alt="Desktop Design">
+    </div>
+    <div class="frame">
+      <h3>Mobile View</h3>
+      <img src="mobile.png" alt="Mobile Design">
+    </div>
+  </div>
+
+  
+  <h2>Task 2: Nested Checkbox</h2>
+  <div class="checkbox-section">
+    <label>
+      <input type="checkbox" id="selectAll">
+      Select All
+    </label>
+
+    <div class="category">
+      <label>
+        <input type="checkbox" class="category-checkbox" data-category="fruits">
+        Fruits
+      </label>
+      <div class="items">
+        <label><input type="checkbox" class="fruit"> Apple</label>
+        <label><input type="checkbox" class="fruit"> Banana</label>
+        <label><input type="checkbox" class="fruit"> Orange</label>
+      </div>
+    </div>
+
+    <div class="category">
+      <label>
+        <input type="checkbox" class="category-checkbox" data-category="vegetables">
+        Vegetables
+      </label>
+      <div class="items">
+        <label><input type="checkbox" class="vegetable"> Carrot</label>
+        <label><input type="checkbox" class="vegetable"> Broccoli</label>
+        <label><input type="checkbox" class="vegetable"> Potato</label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const selectAll = document.getElementById("selectAll");
+    const categoryCheckboxes = document.querySelectorAll(".category-checkbox");
+    const fruits = document.querySelectorAll(".fruit");
+    const vegetables = document.querySelectorAll(".vegetable");
+
+    
+    selectAll.addEventListener("change", (e) => {
+      const checked = e.target.checked;
+      categoryCheckboxes.forEach(cb => cb.checked = checked);
+      [...fruits, ...vegetables].forEach(cb => cb.checked = checked);
+    });
+
+   
+    categoryCheckboxes.forEach(cb => {
+      cb.addEventListener("change", (e) => {
+        const category = e.target.dataset.category;
+        const items = category === "fruits" ? fruits : vegetables;
+        items.forEach(i => i.checked = e.target.checked);
+        updateSelectAll();
+      });
+    });
+
+    
+    [...fruits, ...vegetables].forEach(cb => {
+      cb.addEventListener("change", () => {
+        updateCategory("fruits", fruits);
+        updateCategory("vegetables", vegetables);
+        updateSelectAll();
+      });
+    });
+
+    function updateCategory(category, items) {
+      const categoryBox = document.querySelector(`.category-checkbox[data-category="${category}"]`);
+      const allChecked = [...items].every(i => i.checked);
+      const someChecked = [...items].some(i => i.checked);
+
+      categoryBox.checked = allChecked;
+      categoryBox.indeterminate = !allChecked && someChecked; 
+    }
+
+    function updateSelectAll() {
+      const allFruitsChecked = [...fruits].every(f => f.checked);
+      const allVegChecked = [...vegetables].every(v => v.checked);
+
+      const someFruits = [...fruits].some(f => f.checked);
+      const someVeg = [...vegetables].some(v => v.checked);
+
+      selectAll.checked = allFruitsChecked && allVegChecked;
+      selectAll.indeterminate = (!selectAll.checked) && (someFruits || someVeg);
+    }
+  </script>
+</body>
+</html>
